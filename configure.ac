@@ -25,21 +25,29 @@ AC_SUBST([pkgconfigdir],[${libdir}/pkgconfig])
 
 # Checks for programs
 # FIXME:  settle on AC_PROG_CC when LDG cluters have autoconf >= 2.70
-m4_version_prereq([2.70], [AC_PROG_CC()], [AC_PROG_CC_C99])
-AC_PROG_CXX
-AC_OPENMP
-AC_PROG_INSTALL
-LT_INIT
+AC_PROG_CC()
+AC_PROG_CXX()
+AC_OPENMP()
+AC_PROG_INSTALL()
+LT_INIT()
 PKG_PROG_PKG_CONFIG()
 
+# CFLAGS, CXXFLAGS
+AX_CFLAGS_WARN_ALL([AM_CFLAGS])
+AM_CFLAGS="$AM_CFLAGS -Wextra -Wno-missing-field-initializers -Wno-unused-parameter"    # extra gcc-specific stuff
+AC_SUBST([AM_CFLAGS])
+AX_CXXFLAGS_WARN_ALL([AM_CXXFLAGS])
+AM_CXXFLAGS="$AM_CXXFLAGS -Wextra"
+AC_SUBST([AM_CXXFLAGS])
+
 # Check for Python
-AC_SUBST([MIN_PYTHON_VERSION], [3.0])
+AC_SUBST([MIN_PYTHON_VERSION], [3.13])
 AM_PATH_PYTHON([${MIN_PYTHON_VERSION}])
 AX_PYTHON_DEVEL()
 
-AC_SUBST([MIN_SWIG_VERSION], [3.0])
+AC_SUBST([MIN_SWIG_VERSION], [4.3])
 AX_PKG_SWIG([${MIN_SWIG_VERSION}],[],[AC_MSG_ERROR("SWIG > ${MIN_SWIG_VERSION} required.")])
-AX_SWIG_PYTHON
+AX_SWIG_PYTHON()
 
 # Check for math library
 AC_CHECK_LIB([m], [main], , [AC_MSG_ERROR([cannot find the math library])])
@@ -52,17 +60,17 @@ AC_SUBST([FFTW_LIBS])
 # Check for GSL
 # minimum required version is 2.0 (the version that added gsl_spline2d.h
 # and switched to native C complex types)
-AC_SUBST([MIN_GSL_VERSION], [2.0])
+AC_SUBST([MIN_GSL_VERSION], [2.8])
 PKG_CHECK_MODULES([GSL], [gsl >= ${MIN_GSL_VERSION}], , [AC_MSG_ERROR([Not Found!])])
 AC_SUBST([GSL_CFLAGS])
 AC_SUBST([GSL_LIBS])
 
 # Check for HDF5
-AC_SUBST([MIN_HDF5_VERSION], [1.8])
+AC_SUBST([MIN_HDF5_VERSION], [1.14])
 AX_LIB_HDF5([serial])
 
 # Check for healpix
-AC_SUBST([MIN_HEALPIXCXX_VERSION], [3.30])
+AC_SUBST([MIN_HEALPIXCXX_VERSION], [3.60])
 PKG_CHECK_MODULES([HEALPIXCXX], [healpix_cxx], , [AC_MSG_ERROR([Not Found!])])
 AC_SUBST([HEALPIXCXX_CFLAGS])
 AC_SUBST([HEALPIXCXX_LIBS])
@@ -111,7 +119,7 @@ AC_SUBST([MIN_S2KIT_VERSION], [1.0])
 PKG_CHECK_MODULES([S2KIT], [s2kit >= ${MIN_S2KIT_VERSION}], [
 	AC_SUBST([HAVE_S2KIT], [1])
 ], [
-	AC_MSG_WARN([Not Found!])
+	AC_MSG_WARN([Optional Dependency Not Found!])
 	AC_SUBST([HAVE_S2KIT], [])
 ])
 AM_CONDITIONAL([S2KIT], [test -n "$HAVE_S2KIT"])
@@ -119,11 +127,11 @@ AC_SUBST([S2KIT_CFLAGS])
 AC_SUBST([S2KIT_LIBS])
 
 # Check for healpy, numpy, scipy, matplotlib, ohmy
-AC_SUBST([MIN_BASEMAP_VERSION], [1.2.0])
-AC_SUBST([MIN_HEALPY_VERSION], [1.12.8])
-AC_SUBST([MIN_MATPLOTLIB_VERSION], [3.0.0])
-AC_SUBST([MIN_NUMPY_VERSION], [1.16.0])
-AC_SUBST([MIN_SCIPY_VERSION], [1.1.0])
+AC_SUBST([MIN_BASEMAP_VERSION], [1.4.1])
+AC_SUBST([MIN_HEALPY_VERSION], [1.18.1])
+AC_SUBST([MIN_MATPLOTLIB_VERSION], [3.10.1])
+AC_SUBST([MIN_NUMPY_VERSION], [2.2.4])
+AC_SUBST([MIN_SCIPY_VERSION], [1.15.3])
 AX_PYTHON_MODULE([healpy])
 AX_PYTHON_MODULE([matplotlib])
 AX_PYTHON_MODULE([mpl_toolkits.basemap])
@@ -136,14 +144,6 @@ AC_CHECK_HEADER([numpy/arrayobject.h],
 	[AC_MSG_ERROR([Numpy extension header not found])],
 	[#include "Python.h"])
 CFLAGS="$old_CFLAGS"
-
-# CFLAGS, CXXFLAGS
-AX_CFLAGS_WARN_ALL([AM_CFLAGS])
-AM_CFLAGS="$AM_CFLAGS -Wextra -Wno-missing-field-initializers -Wno-unused-parameter"    # extra gcc-specific stuff
-AC_SUBST([AM_CFLAGS])
-AX_CXXFLAGS_WARN_ALL([AM_CXXFLAGS])
-AM_CXXFLAGS="$AM_CXXFLAGS -Wextra"
-AC_SUBST([AM_CXXFLAGS])
 
 # Generate configured output files
 AC_PROG_MAKE_SET
