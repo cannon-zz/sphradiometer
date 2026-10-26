@@ -68,6 +68,17 @@ AC_SUBST([GSL_LIBS])
 # Check for HDF5
 AC_SUBST([MIN_HDF5_VERSION], [1.14])
 AX_LIB_HDF5([serial])
+# FIXME:  work around incompatibility between libhdf5 and autoconf-archive
+# in Debian testing.  the macro incorrectly adds -lhdf5 to the linker
+# flags.  to fix, either remove -lhdf5 from LIBS, which breaks older
+# systems where that *is* the library to link to, or add the directory
+# where that library lives to LDFLAGS, which should be harmless on older
+# systems.  I do the latter, and out of laziness hard-code the directory to
+# the correct value for x86 64-bit linux gnu systems.  the correct fix is
+# not to make this fancy and select the correct directory automatically,
+# but to get autoconf-archive to fix their macro.
+HDF5_LDFLAGS="${HDF5_LDFLAGS} -L/usr/lib/x86_64-linux-gnu/hdf5/serial"
+#HDF5_LIBS=${HDF5_LIBS/-lhdf5 //}
 
 # Check for healpix
 AC_SUBST([MIN_HEALPIXCXX_VERSION], [3.60])
